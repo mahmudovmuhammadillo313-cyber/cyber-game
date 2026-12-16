@@ -12,8 +12,8 @@
 .booking-form .phone-field input{min-height:40px;padding-left:8px;border:0;background:transparent;box-shadow:none}
 .booking-form .phone-field input:focus{border:0;box-shadow:none}
 /* Telefon raqami validatsiyasi */
-.phone-error{display:block;color:#f87171;font-size:9px;font-weight:500;line-height:1.4;margin-top:-3px}
-.phone-error[hidden]{display:none}
+.phone-error{display:block;min-height:24px;margin:0;color:#f87171;font-size:9px;font-weight:500;line-height:1.4;visibility:hidden}
+.phone-error.is-visible{visibility:visible}
 /* Ochiladigan kompyuter texnik tavsifi */
 .hardware-details{margin-top:11px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hardware-details summary{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;color:#c4b5fd;font-size:9px;font-weight:600;cursor:pointer}
@@ -26,3 +26,10 @@
 .hardware-details dd{margin:0;color:#d4d4d8;font-size:8px;line-height:1.5;text-align:right}
 .hardware-note{display:flex;align-items:flex-start;gap:7px;margin:15px 0 0;color:#777681;font-size:9px;line-height:1.6}
 .hardware-note svg{width:13px;height:13px;flex:none;color:#a78bfa}
+/* Telefon maydoni o‘lchami va gorizontal holati o‘zgarmas bo‘lsin */
+.booking-form .form-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.booking-form .form-row>label{min-width:0}
+.phone-field{width:100%;min-width:0;overflow:hidden}
+.phone-prefix{width:42px;text-align:center}
+.booking-form .phone-field>input[type="tel"]{flex:1 1 0;width:0;min-width:0;max-width:100%;padding:0 10px 0 4px;box-sizing:border-box;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.phone-field.has-error{border-color:rgba(248,113,113,.65);box-shadow:0 0 0 3px rgba(248,113,113,.08)}

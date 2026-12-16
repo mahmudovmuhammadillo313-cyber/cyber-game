@@ -111,7 +111,9 @@ document.addEventListener('keydown', event => {
 
 bookingForm.addEventListener('submit', event => {
   event.preventDefault();
-  phoneNational.value = phoneNational.value.replace(/^\+?998/, '').replace(/\D/g, '').slice(0, 9);
+  if (getNationalPhoneDigits(phoneNational.value).length !== 9) {
+    setPhoneError('Telefon raqamini to‘liq, 9 ta raqam bilan kiriting.');
+  } else setPhoneError();
   if (!bookingForm.reportValidity()) return;
   fullPhone.value = `+998${phoneNational.value}`;
   bookingForm.hidden = true;
@@ -120,31 +122,41 @@ bookingForm.addEventListener('submit', event => {
   bookingSuccess.focus();
 });
 
-function setPhoneOverflowError(show) {
-  phoneError.hidden = !show;
-  phoneNational.setCustomValidity(show ? 'Telefon raqami 9 ta raqamdan oshmasligi kerak.' : '');
+function setPhoneError(message = '') {
+  const hasError = Boolean(message);
+  phoneError.textContent = message || 'Faqat 9 ta raqam kiriting.';
+  phoneError.classList.toggle('is-visible', hasError);
+  phoneNational.setCustomValidity(message);
+  phoneNational.closest('.phone-field').classList.toggle('has-error', hasError);
+}
+
+function getNationalPhoneDigits(value) {
+  let digits = value.replace(/\D/g, '');
+  if (digits.startsWith('998') && digits.length > 9) digits = digits.slice(3);
+  return digits;
 }
 
 phoneNational.addEventListener('beforeinput', event => {
   if (event.inputType !== 'insertText' || !event.data) return;
-  const incomingDigits = event.data.replace(/\D/g, '').length;
-  const currentDigits = phoneNational.value.replace(/\D/g, '').length;
-  const selectedDigits = phoneNational.value.slice(phoneNational.selectionStart, phoneNational.selectionEnd).replace(/\D/g, '').length;
+  const incomingDigits = getNationalPhoneDigits(event.data).length;
+  const currentDigits = getNationalPhoneDigits(phoneNational.value).length;
+  const selectedDigits = getNationalPhoneDigits(phoneNational.value.slice(phoneNational.selectionStart, phoneNational.selectionEnd)).length;
   if (incomingDigits && currentDigits - selectedDigits + incomingDigits > 9) {
     event.preventDefault();
-    setPhoneOverflowError(true);
+    setPhoneError('Telefon raqami 9 ta raqamdan oshmasligi kerak.');
   }
 });
 
 phoneNational.addEventListener('paste', event => {
   event.preventDefault();
-  const pasted = event.clipboardData.getData('text').trim().replace(/^\+?998/, '').replace(/\D/g, '');
+  const pasted = getNationalPhoneDigits(event.clipboardData.getData('text').trim());
   const start = phoneNational.selectionStart;
   const end = phoneNational.selectionEnd;
-  const current = phoneNational.value.replace(/\D/g, '');
-  const nextLength = current.length - (phoneNational.value.slice(start, end).replace(/\D/g, '').length) + pasted.length;
+  const current = getNationalPhoneDigits(phoneNational.value);
+  const selected = getNationalPhoneDigits(phoneNational.value.slice(start, end));
+  const nextLength = current.length - selected.length + pasted.length;
   if (nextLength > 9) {
-    setPhoneOverflowError(true);
+    setPhoneError('Telefon raqami 9 ta raqamdan oshmasligi kerak.');
     return;
   }
   phoneNational.setRangeText(pasted, start, end, 'end');
@@ -152,10 +164,10 @@ phoneNational.addEventListener('paste', event => {
 });
 
 phoneNational.addEventListener('input', () => {
-  const rawDigits = phoneNational.value.replace(/^\+?998/, '').replace(/\D/g, '');
+  const rawDigits = getNationalPhoneDigits(phoneNational.value);
   const digits = rawDigits.slice(0, 9);
-  if (rawDigits.length > 9) setPhoneOverflowError(true);
-  else setPhoneOverflowError(false);
+  if (rawDigits.length > 9) setPhoneError('Telefon raqami 9 ta raqamdan oshmasligi kerak.');
+  else setPhoneError();
   if (phoneNational.value !== digits) phoneNational.value = digits;
   fullPhone.value = digits.length === 9 ? `+998${digits}` : '';
 });
